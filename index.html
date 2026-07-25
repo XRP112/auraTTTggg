@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA Roleplay | نظام الإدارة وبنك الأسئلة والرولات</title>
+    <meta name="description" content="البوابة الرسمية لإدارة سيرفر AURA Roleplay لإجراء المقابلات الصوتية وتسجيل قبول الأعضاء وإدارة الرولات والأسئلة.">
+    <meta name="theme-color" content="#ff1e38">
+    
+    <!-- Favicon & Fonts -->
+    <link rel="icon" type="image/png" href="https://res.cloudinary.com/qhmueb6p/image/upload/v1785001421/logo_pnj_mwm5rs.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=Outfit:wght@400;600;700;800&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+    <!-- Particle Canvas Background -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- Top Neon Accent Line -->
+    <div class="top-glow-line"></div>
+
+    <!-- Header Navigation -->
+    <header class="main-header">
+        <div class="header-container">
+            <div class="brand-logo-container">
+                <div class="logo-glow"></div>
+                <img src="https://res.cloudinary.com/qhmueb6p/image/upload/v1785001421/logo_pnj_mwm5rs.png" alt="AURA Roleplay Logo" class="brand-logo" id="headerLogo">
+                <div class="brand-text">
+                    <span class="server-name">AURA <span class="highlight">ROLEPLAY</span></span>
+                    <span class="server-subtitle">STAFF 4-ROLES SYSTEM</span>
+                </div>
+            </div>
+
+            <nav class="nav-links" id="mainNav">
+                <button class="nav-btn active" data-tab="questions-bank-tab">
+                    <i class="fa-solid fa-clipboard-question"></i> <span>أسئلة المقابلة الصوتية</span>
+                </button>
+                <button class="nav-btn" data-tab="admin-chat-tab" id="adminChatTabBtn">
+                    <i class="fa-solid fa-comments"></i> <span>شات الإدارة والقبول</span> <span id="chatLockIcon" class="tab-lock-badge"><i class="fa-solid fa-circle-xmark"></i></span>
+                </button>
+                <button class="nav-btn manager-only-btn" data-tab="roles-management-tab" id="rolesTabBtn" style="display: none;">
+                    <i class="fa-solid fa-crown text-yellow"></i> <span>إدارة الرولات والأسئلة</span>
+                </button>
+            </nav>
+
+            <div class="header-actions">
+                <!-- Discord Login / User Profile Area -->
+                <div id="discordUserArea">
+                    <button class="btn btn-discord btn-sm" id="discordLoginBtn" onclick="loginWithDiscord()">
+                        <i class="fa-brands fa-discord"></i> <span>تسجيل الدخول بـ Discord</span>
+                    </button>
+                </div>
+
+                <button class="sound-toggle-btn" id="soundToggleBtn" title="تفعيل/كتم الأصوات">
+                    <i class="fa-solid fa-volume-high" id="soundIcon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="main-wrapper">
+
+        <!-- Banner Hero Section -->
+        <section class="hero-banner">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <i class="fa-solid fa-shield-cat"></i> نظام إدارة الـ 4 رولات والأسئلة لـ AURA Roleplay
+                </div>
+                <h1 class="hero-title">منصة <span class="gradient-text">المقابلات والرولات</span> الإدارية</h1>
+                <p class="hero-desc">
+                    البوابة المخصصة لطاقم إدارة سيرفر AURA. 4 رولات محددة بالدقة: (مدير الموقع، مسئول التقديمات، أدمن الإدارة، عضو عادي).
+                </p>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <i class="fa-solid fa-user-tag"></i>
+                        <div>
+                            <span class="stat-value" id="userCurrentRoleBadge">عضو عادي</span>
+                            <span class="stat-label">رتبتك الحالية بالموقع</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fa-solid fa-list-check"></i>
+                        <div>
+                            <span class="stat-value" id="questionsCountStat">17 سؤالاً</span>
+                            <span class="stat-label">أسئلة مقابلة متاحة</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fa-solid fa-users"></i>
+                        <div>
+                            <span class="stat-value" id="registeredUsersStat">0</span>
+                            <span class="stat-label">عضو مسجل بالنظام</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-logo-display">
+                <div class="logo-3d-wrapper">
+                    <div class="aura-ring"></div>
+                    <img src="https://res.cloudinary.com/qhmueb6p/image/upload/v1785001421/logo_pnj_mwm5rs.png" alt="Aura Big Logo" class="hero-big-logo">
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 1: QUESTIONS BANK FOR VOICE INTERVIEWS -->
+        <div class="tab-content active" id="questions-bank-tab">
+            <div class="app-card glass-panel">
+
+                <!-- Control Bar: Categories & Quick Random Generator -->
+                <div class="bank-controls-card glass-card margin-bottom">
+                    <div class="controls-top-row">
+                        <div class="search-box-sm">
+                            <i class="fa-solid fa-search"></i>
+                            <input type="text" id="questionSearchInput" placeholder="بحث في الأسئلة أو المصطلحات..." onkeyup="filterQuestions()">
+                        </div>
+
+                        <div class="controls-buttons">
+                            <button class="btn btn-primary btn-glow" onclick="generateRandomInterview()">
+                                <i class="fa-solid fa-dice"></i> توليد مقابلة عشوائية (5 أسئلة)
+                            </button>
+                            <button class="btn btn-secondary" onclick="toggleAllAnswers()">
+                                <i class="fa-solid fa-eye"></i> <span id="toggleAnswersText">إظهار كافة الإجابات</span>
+                            </button>
+                            <button class="btn btn-warning manager-only-btn" id="addNewQuestionBtn" onclick="openAddQuestionModal()" style="display: none;">
+                                <i class="fa-solid fa-plus"></i> إضافة سؤال جديد
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Category Pills -->
+                    <div class="category-pills" id="categoryPills">
+                        <button class="pill-btn active" data-cat="all" onclick="selectCategory('all')">
+                            <i class="fa-solid fa-layer-group"></i> كافة الأسئلة (الكل)
+                        </button>
+                        <button class="pill-btn" data-cat="terms" onclick="selectCategory('terms')">
+                            <i class="fa-solid fa-graduation-cap"></i> 1. مصطلحات الرول بلاي
+                        </button>
+                        <button class="pill-btn" data-cat="scenarios" onclick="selectCategory('scenarios')">
+                            <i class="fa-solid fa-masks-theater"></i> 2. سيناريوهات تفاعلية
+                        </button>
+                        <button class="pill-btn" data-cat="crimes" onclick="selectCategory('crimes')">
+                            <i class="fa-solid fa-handcuffs"></i> 3. الجرائم وقوانين المدينة
+                        </button>
+                        <button class="pill-btn" data-cat="failrp" onclick="selectCategory('failrp')">
+                            <i class="fa-solid fa-triangle-exclamation"></i> 4. أسئلة كشف الـ Fail RP
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Voice Test Generator Box -->
+                <div id="randomInterviewBox" class="random-interview-card glass-card margin-bottom" style="display: none;">
+                    <div class="random-header">
+                        <h3><i class="fa-solid fa-dice text-red"></i> نموذج المقابلة الصوتية العشوائية المولد حالياً</h3>
+                        <div class="random-actions">
+                            <button class="btn btn-sm btn-primary" onclick="copyRandomInterviewToClipboard()">
+                                <i class="fa-solid fa-copy"></i> نسخ الأسئلة للديسكورد
+                            </button>
+                            <button class="btn btn-sm btn-secondary" onclick="closeRandomInterview()">
+                                <i class="fa-solid fa-xmark"></i> إغلاق
+                            </button>
+                        </div>
+                    </div>
+                    <div id="randomQuestionsContainer" class="random-questions-list">
+                        <!-- Dynamic Populated -->
+                    </div>
+                </div>
+
+                <!-- Questions List Container -->
+                <div class="questions-bank-grid" id="questionsBankGrid">
+                    <!-- Dynamic rendering via JS -->
+                </div>
+
+            </div>
+        </div>
+
+        <!-- TAB 2: ADMIN ACCEPTANCE CHAT & LOG -->
+        <div class="tab-content" id="admin-chat-tab">
+            <div class="app-card glass-panel">
+                
+                <!-- Locked Notice for Regular Members -->
+                <div id="chatLockedNotice" class="locked-panel-box glass-card text-center" style="display: none;">
+                    <i class="fa-solid fa-lock text-red icon-lg" style="font-size: 3rem; margin-bottom: 15px;"></i>
+                    <h2 class="text-red">هذا القسم مغلق للأعضاء العاديين (❌ غير متاح)</h2>
+                    <p>قسم "شات الإدارة والقبول" متاح فقط للحاصلين على رتبة <strong>الأدمن</strong> أو <strong>مسئول التقديمات</strong> أو <strong>مدير الموقع</strong>.</p>
+                    <p class="desc-sm">تواصل مع مدير الموقع (ID: <code>1351942910316118148</code>) لمنحك رتبة الإدارة أو التقديمات لتفعيل الخانة فوراً.</p>
+                </div>
+
+                <!-- Unlocked Chat Layout for Admins, Head of Applications & Owner -->
+                <div id="chatUnlockedLayout">
+                    <div class="section-title-box">
+                        <h2><i class="fa-solid fa-comments text-red"></i> شات الإدارة وسجل قبول المتقدمين</h2>
+                        <p>رصد نتائج المقابلات الصوتية ونشر أسماء المقبولين والمرفوضين إدارياً.</p>
+                    </div>
+
+                    <div class="admin-chat-layout">
+                        <!-- Form to post acceptance -->
+                        <div class="glass-card post-acceptance-card">
+                            <h3><i class="fa-solid fa-paper-plane text-red"></i> تسجيل نتيجة مقابلة جديدة</h3>
+                            <form id="acceptanceForm" onsubmit="postAcceptanceLog(event)">
+                                <div class="form-grid">
+                                    <div class="input-group">
+                                        <label for="accDiscordUser"><i class="fa-brands fa-discord"></i> حساب الديسكورد للمتقدم <span class="req">*</span></label>
+                                        <input type="text" id="accDiscordUser" placeholder="مثال: Ahmed#1234 أو user_name" required>
+                                    </div>
+
+                                    <div class="input-group">
+                                        <label for="accCharName"><i class="fa-solid fa-user-ninja"></i> اسم الشخصية داخل اللعبة (IC) <span class="req">*</span></label>
+                                        <input type="text" id="accCharName" placeholder="مثال: John Wick" required>
+                                    </div>
+
+                                    <div class="input-group">
+                                        <label for="accResult"><i class="fa-solid fa-square-poll-vertical"></i> نتيجة المقابلة <span class="req">*</span></label>
+                                        <select id="accResult" required>
+                                            <option value="مقبول">✅ مقبول في سيرفر AURA</option>
+                                            <option value="مرفوض">❌ مرفوض (إعادة المقابلة لاحقاً)</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="input-group">
+                                        <label for="accAdminName"><i class="fa-solid fa-user-shield"></i> اسم الأدمن مجري المقابلة <span class="req">*</span></label>
+                                        <input type="text" id="accAdminName" placeholder="مثال: Admin Toxic" required>
+                                    </div>
+
+                                    <div class="input-group full-width">
+                                        <label for="accNotes"><i class="fa-solid fa-comment-dots"></i> ملاحظات الإدارة على المقابلة</label>
+                                        <textarea id="accNotes" rows="2" placeholder="ملاحظات حول مستوى المتقدم في الرول بلاي أو روم الانتظار الموجه له..."></textarea>
+                                    </div>
+                                </div>
+
+                                <div class="form-actions-row">
+                                    <button type="submit" class="btn btn-primary btn-glow">
+                                        <i class="fa-solid fa-bullhorn"></i> رصد وإرسال النتيجة
+                                    </button>
+                                    <button type="button" class="btn btn-secondary btn-outline" onclick="copyAcceptanceEmbedText()">
+                                        <i class="fa-solid fa-copy"></i> نسخ كـ إعلان ديسكورد
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Acceptance Chat Feed -->
+                        <div class="glass-card chat-feed-card">
+                            <div class="chat-feed-header">
+                                <h3><i class="fa-solid fa-clock-rotate-left"></i> سجل وشات المقبولين الإداري</h3>
+                                <button class="btn btn-sm btn-danger-outline" onclick="clearAcceptanceLogs()">
+                                    <i class="fa-solid fa-trash"></i> مسح السجل
+                                </button>
+                            </div>
+
+                            <div class="chat-feed-messages" id="acceptanceChatFeed">
+                                <!-- Dynamic messages rendering -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- TAB 3: ROLES & QUESTIONS MANAGEMENT (EXCLUSIVE FOR OWNER & HEAD OF APPLICATIONS) -->
+        <div class="tab-content" id="roles-management-tab">
+            <div class="app-card glass-panel">
+                <div class="section-title-box">
+                    <h2><i class="fa-solid fa-crown text-yellow"></i> لوحة تعيين الرولات وإدارة أسئلة الموقع (الـ 4 رولات)</h2>
+                    <p>هذا القسم متاح فقط لـ <strong>مدير الموقع (ID: 1351942910316118148)</strong> و <strong>مسئول التقديمات</strong> لترقية الأعضاء وتعديل الأسئلة.</p>
+                </div>
+
+                <!-- Section 1: User Roles Manager -->
+                <div class="glass-card margin-bottom">
+                    <h3><i class="fa-solid fa-users-gear text-red"></i> قائمة الأعضاء المسجلين وتعيين الـ 4 رولات في الوقت الحالي</h3>
+                    <p class="desc-sm">عند ترقية أي عضو إلى (أدمن)، تتفتح لديه خانة الشات فوراً بدون رؤية خانة الرولات أو تعديل الأسئلة.</p>
+
+                    <div class="roles-table-container">
+                        <table class="roles-table">
+                            <thead>
+                                <tr>
+                                    <th>المستخدم</th>
+                                    <th>Discord ID</th>
+                                    <th>الرتبة الحالية</th>
+                                    <th>تغيير الرتبة فورياً (من بين الـ 4 رولات)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersRolesTableBody">
+                                <!-- Dynamic JS rendering -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Section 2: Questions Editor -->
+                <div class="glass-card">
+                    <div class="admin-panel-header">
+                        <h3><i class="fa-solid fa-pen-to-square text-red"></i> تعديل وإضافة الأسئلة من داخل الموقع</h3>
+                        <button class="btn btn-sm btn-primary" onclick="openAddQuestionModal()">
+                            <i class="fa-solid fa-plus"></i> إضافة سؤال جديد
+                        </button>
+                    </div>
+
+                    <div class="questions-edit-list" id="questionsEditList">
+                        <!-- Dynamic rendering -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal: Add/Edit Question Modal -->
+    <div class="modal-overlay" id="questionModal">
+        <div class="modal-card glass-panel">
+            <div class="modal-header">
+                <h3 id="modalQuestionTitle"><i class="fa-solid fa-pen-to-square text-red"></i> إضافة / تعديل سؤال</h3>
+                <button class="modal-close" onclick="closeQuestionModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="questionEditForm" onsubmit="saveQuestionFromModal(event)">
+                    <input type="hidden" id="editQId">
+                    
+                    <div class="input-group margin-bottom">
+                        <label for="editQCategory">قسم السؤال <span class="req">*</span></label>
+                        <select id="editQCategory" required>
+                            <option value="terms">1. مصطلحات الرول بلاي</option>
+                            <option value="scenarios">2. سيناريوهات تفاعلية</option>
+                            <option value="crimes">3. الجرائم وقوانين المدينة</option>
+                            <option value="failrp">4. أسئلة كشف الـ Fail RP</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group margin-bottom">
+                        <label for="editQText">نص السؤال <span class="req">*</span></label>
+                        <textarea id="editQText" rows="3" placeholder="اكتب نص السؤال..." required></textarea>
+                    </div>
+
+                    <div class="input-group margin-bottom">
+                        <label for="editQIdeal">الإجابة النموذجية المتوقعة <span class="req">*</span></label>
+                        <textarea id="editQIdeal" rows="3" placeholder="اكتب الإجابة النموذجية الصحيحة..." required></textarea>
+                    </div>
+
+                    <div class="input-group margin-bottom">
+                        <label for="editQRedFlags">علامات الرفض (Red Flags)</label>
+                        <textarea id="editQRedFlags" rows="2" placeholder="ملاحظات وعلامات تحذيرية للإدارة..."></textarea>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeQuestionModal()">إلغاء</button>
+                        <button type="submit" class="btn btn-primary btn-glow">حفظ التغييرات</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <img src="https://res.cloudinary.com/qhmueb6p/image/upload/v1785001421/logo_pnj_mwm5rs.png" alt="Aura Logo" class="footer-logo">
+                <div>
+                    <span class="footer-title">AURA ROLEPLAY</span>
+                    <p>نظام الإدارة وشات القبول والـ 4 رولات الرسمي لسيرفر AURA</p>
+                </div>
+            </div>
+            <div class="footer-copy">
+                &copy; 2026 AURA Roleplay Community. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Main Application JavaScript -->
+    <script src="./script.js"></script>
+</body>
+</html>

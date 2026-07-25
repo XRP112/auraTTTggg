@@ -1,0 +1,12 @@
+{
+  "name": "aura-roleplay-staff",
+  "version": "1.0.0",
+  "description": "AURA Roleplay Staff & Voice Interview System",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["fivem", "aura", "roleplay", "staff"],
+  "author": "AURA Roleplay",
+  "license": "ISC"
+}
