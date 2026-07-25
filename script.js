@@ -4,7 +4,13 @@
    Bot Client ID: 1530622412507320401
 
    Global Real-Time Cloud Sync API (Built-in Server Database Engine)
-   5 Terms & 3 Scenarios Generators with Inline Under-Question Toggling
+   Syncs Users, Admin Acceptance Logs & Custom Questions Globally!
+
+   The 4 Roles:
+   1. owner  : مدير الموقع (ID: 1351942910316118148) -> كل الصلاحيات + تعيين رولات + تعديل الأسئلة + شات مفتوح
+   2. head   : مسئول التقديمات (مثل مدير الموقع) -> تعيين رولات + تعديل الأسئلة + شات مفتوح
+   3. admin  : أدمن / الإدارة -> شات مفتوح فقط (لا تعيين رولات ولا تعديل أسئلة ولا يرى تبويب الرولات)
+   4. member : عضو عادي -> شات مغلق ❌ + لا تعديل أسئلة + لا يرى تبويب الرولات
    ========================================================================== */
 
 const DISCORD_CLIENT_ID = "1530622412507320401";
@@ -179,11 +185,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // Initial Server DB Fetch & Auto-Sync every 3 seconds
     fetchCloudUsers();
     fetchCloudLogs();
+    fetchCloudQuestions();
     setInterval(autoSyncCloud, 3000);
 });
 
 /* --------------------------------------------------------------------------
-   GLOBAL SERVER DATABASE SYNC ENGINE (100% MULTI-DEVICE CORS SUPPORT)
+   GLOBAL SERVER DATABASE SYNC ENGINE (USERS, LOGS & QUESTIONS)
    -------------------------------------------------------------------------- */
 function getApiEndpoint(path) {
     if (window.location.protocol.startsWith('http')) {
@@ -192,6 +199,7 @@ function getApiEndpoint(path) {
     return 'http://localhost:5500' + path;
 }
 
+// 1. SYNC USERS
 async function syncUsersToCloud(users) {
     try {
         const endpoint = getApiEndpoint('/api/users');
@@ -232,6 +240,7 @@ async function fetchCloudUsers() {
     }
 }
 
+// 2. SYNC LOGS
 async function syncLogsToCloud(logs) {
     try {
         const endpoint = getApiEndpoint('/api/logs');
@@ -261,9 +270,46 @@ async function fetchCloudLogs() {
     }
 }
 
+// 3. SYNC QUESTIONS (ADD / EDIT / DELETE GLOBALLY)
+async function syncQuestionsToCloud(questions) {
+    try {
+        const endpoint = getApiEndpoint('/api/questions');
+        await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(questions)
+        });
+    } catch (e) {
+        console.log('Questions sync:', e);
+    }
+}
+
+async function fetchCloudQuestions() {
+    try {
+        const endpoint = getApiEndpoint('/api/questions');
+        const res = await fetch(endpoint);
+        if (res.ok) {
+            const cloudQuestions = await res.json();
+            if (Array.isArray(cloudQuestions) && cloudQuestions.length > 0) {
+                questionsData = cloudQuestions;
+                localStorage.setItem('aura_custom_questions', JSON.stringify(questionsData));
+                
+                const stat = document.getElementById('questionsCountStat');
+                if (stat) stat.textContent = `${questionsData.length} سؤالاً`;
+                
+                renderQuestionBank(currentCategoryFilter);
+                renderQuestionsEditorList();
+            }
+        }
+    } catch (e) {
+        // Silently handle offline mode
+    }
+}
+
 function autoSyncCloud() {
     fetchCloudUsers();
     fetchCloudLogs();
+    fetchCloudQuestions();
 }
 
 /* --------------------------------------------------------------------------
@@ -284,6 +330,7 @@ function loadQuestionsData() {
 function saveQuestionsData() {
     localStorage.setItem('aura_custom_questions', JSON.stringify(questionsData));
     loadQuestionsData();
+    syncQuestionsToCloud(questionsData); // GLOBAL REALTIME CLOUD SYNC FOR ALL FRIENDS
     updatePermissionsUI();
 }
 
@@ -564,7 +611,7 @@ function changeUserRole(userId, newRole) {
 }
 
 /* --------------------------------------------------------------------------
-   5. QUESTIONS EDITOR LOGIC (FOR OWNER & HEAD OF APPLICATIONS)
+   5. QUESTIONS EDITOR LOGIC (WITH REAL-TIME GLOBAL CLOUD SYNC)
    -------------------------------------------------------------------------- */
 function renderQuestionsEditorList() {
     const list = document.getElementById('questionsEditList');
@@ -651,7 +698,7 @@ function saveQuestionFromModal(e) {
     saveQuestionsData();
     closeQuestionModal();
     playSuccessChime();
-    alert('تم حفظ السؤال وتحديث بنك الأسئلة فوراً بدون ريفريش!');
+    alert('تم حفظ وتعديل السؤال وتحديث بنك الأسئلة فوراً عند كافة الأعضاء والأصدقاء!');
 }
 
 function deleteQuestion(id) {
@@ -1088,7 +1135,6 @@ function copySingleQuestion(id) {
    -------------------------------------------------------------------------- */
 let lastGeneratedRandomList = [];
 
-// 1. GENERATE 5 RANDOM TERMS QUESTIONS
 function generateTerms5() {
     const termsQuestions = questionsData.filter(q => q.cat === 'terms');
     const shuffled = [...termsQuestions].sort(() => 0.5 - Math.random());
@@ -1097,7 +1143,6 @@ function generateTerms5() {
     renderGeneratedBox("🎲 5 أسئلة مصطلحات رول بلاي عشوائية", selected);
 }
 
-// 2. GENERATE 3 RANDOM SCENARIOS QUESTIONS
 function generateScenarios3() {
     const scenarioQuestions = questionsData.filter(q => q.cat === 'scenarios');
     const shuffled = [...scenarioQuestions].sort(() => 0.5 - Math.random());
@@ -1106,7 +1151,6 @@ function generateScenarios3() {
     renderGeneratedBox("🎭 3 أسئلة سيناريوهات تفاعلية عشوائية", selected);
 }
 
-// 3. GENERATE FULL COMPREHENSIVE TEST (5 QUESTIONS ACROSS ALL CATS)
 function generateRandomInterview() {
     const categories = ['terms', 'scenarios', 'crimes', 'failrp'];
     let selected = [];
@@ -1153,7 +1197,6 @@ function renderGeneratedBox(titleText, selectedList) {
                 </button>
             </div>
             
-            <!-- INLINE ANSWER BOX RIGHT UNDER THE QUESTION -->
             <div class="model-answer-box" id="ansBox-${q.id}" style="display: none; margin-top: 10px;">
                 <h5><i class="fa-solid fa-circle-check"></i> الإجابة النموذجية المتوقعة من المتقدم:</h5>
                 <p>${escapeHtml(q.idealAnswer)}</p>

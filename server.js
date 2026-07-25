@@ -5,12 +5,14 @@ const path = require('path');
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = __dirname;
 
-// In-Memory & File Persistence Store for Global Users & Admin Logs
+// In-Memory & File Persistence Store for Users, Admin Logs & Questions
 const DB_USERS_FILE = path.join(__dirname, 'db_users.json');
 const DB_LOGS_FILE = path.join(__dirname, 'db_logs.json');
+const DB_QUESTIONS_FILE = path.join(__dirname, 'db_questions.json');
 
 let globalUsers = [];
 let globalLogs = [];
+let globalQuestions = [];
 
 // Load initial DB files if present
 try {
@@ -19,6 +21,9 @@ try {
     }
     if (fs.existsSync(DB_LOGS_FILE)) {
         globalLogs = JSON.parse(fs.readFileSync(DB_LOGS_FILE, 'utf8'));
+    }
+    if (fs.existsSync(DB_QUESTIONS_FILE)) {
+        globalQuestions = JSON.parse(fs.readFileSync(DB_QUESTIONS_FILE, 'utf8'));
     }
 } catch (e) {
     console.log('DB init:', e);
@@ -103,6 +108,34 @@ const server = http.createServer((req, res) => {
                 }
                 res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
                 res.end(JSON.stringify({ status: 'ok' }));
+            } catch (e) {
+                res.writeHead(400, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ error: 'Invalid JSON' }));
+            }
+        });
+        return;
+    }
+
+    // API ENDPOINT 5: GET /api/questions
+    if (req.method === 'GET' && reqUrl === '/api/questions') {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify(globalQuestions));
+        return;
+    }
+
+    // API ENDPOINT 6: POST /api/questions
+    if (req.method === 'POST' && reqUrl === '/api/questions') {
+        let body = '';
+        req.on('data', chunk => { body += chunk.toString(); });
+        req.on('end', () => {
+            try {
+                const incomingQuestions = JSON.parse(body);
+                if (Array.isArray(incomingQuestions)) {
+                    globalQuestions = incomingQuestions;
+                    fs.writeFileSync(DB_QUESTIONS_FILE, JSON.stringify(globalQuestions, null, 2));
+                }
+                res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+                res.end(JSON.stringify({ status: 'ok', count: globalQuestions.length }));
             } catch (e) {
                 res.writeHead(400, { 'Content-Type': 'application/json' });
                 res.end(JSON.stringify({ error: 'Invalid JSON' }));
