@@ -4,13 +4,7 @@
    Bot Client ID: 1530622412507320401
 
    Global Real-Time Cloud Sync API (Built-in Server Database Engine)
-   Guarantees 100% CORS-friendly real-time synchronization across ALL devices globally!
-
-   The 4 Roles:
-   1. owner  : مدير الموقع (ID: 1351942910316118148) -> كل الصلاحيات + تعيين رولات + تعديل الأسئلة + شات مفتوح
-   2. head   : مسئول التقديمات (مثل مدير الموقع) -> تعيين رولات + تعديل الأسئلة + شات مفتوح
-   3. admin  : أدمن / الإدارة -> شات مفتوح فقط (لا تعيين رولات ولا تعديل أسئلة ولا يرى تبويب الرولات)
-   4. member : عضو عادي -> شات مغلق ❌ + لا تعديل أسئلة + لا يرى تبويب الرولات
+   5 Terms & 3 Scenarios Generators with Inline Under-Question Toggling
    ========================================================================== */
 
 const DISCORD_CLIENT_ID = "1530622412507320401";
@@ -18,6 +12,7 @@ const SITE_OWNER_ID = "1351942910316118148";
 
 // DEFAULT VOICE INTERVIEW QUESTIONS DATASET
 const INITIAL_QUESTIONS = [
+    // 1. TERMS
     {
         id: 1,
         cat: 'terms',
@@ -68,6 +63,24 @@ const INITIAL_QUESTIONS = [
     },
     {
         id: 7,
+        cat: 'terms',
+        catLabel: 'مصطلحات الرول بلاي',
+        question: 'ما هو قانون Fear RP (تقدير الحياة للخطر) وكيف تطبقه؟',
+        idealAnswer: 'هو وجوب إظهار الخوف التام على حياة شخصيتك عند تهديدك بالسلاح المباشر والامتثال الكامل للأوامر دون افتعال البطولة غير الواقعية.',
+        redFlags: 'سحب السلاح والقتال وأنت تحت التهديد المباشر بالسلاح.'
+    },
+    {
+        id: 8,
+        cat: 'terms',
+        catLabel: 'مصطلحات الرول بلاي',
+        question: 'ما هو مصطلح Combat Logging (C-Log) ومتى يعتبر مخالفة؟',
+        idealAnswer: 'الخروج المفاجئ من اللعبة أثناء سيناريو قاطن أو ملاحقة أو مواجهة أمنية لتجنب الخسارة أو الاعتقال، ويعتبر مخالفة جسيمة تؤدي للباند.',
+        redFlags: 'الاعتقاد بأن الخروج من اللعبة مسموح إذا تعرض للسرقة.'
+    },
+
+    // 2. SCENARIOS
+    {
+        id: 9,
         cat: 'scenarios',
         catLabel: 'سيناريوهات تفاعلية',
         question: 'سيناريو التفاوض في البنك: أنت قائد سرقة ومحاصر من الشرطة وبحوزتك رهينة، كيف تبدأ التفاوض؟',
@@ -75,7 +88,7 @@ const INITIAL_QUESTIONS = [
         redFlags: 'إطلاق النار فوراً على شرطي التفاوض أو قتل الرهينة بدون سبب أثناء التفاوض.'
     },
     {
-        id: 8,
+        id: 10,
         cat: 'scenarios',
         catLabel: 'سيناريوهات تفاعلية',
         question: 'سيناريو حادث السير والإسعاف: صدمت سيارتك وانقلبت ووصل المسعف، كيف تستخدم /me و /do؟',
@@ -83,7 +96,7 @@ const INITIAL_QUESTIONS = [
         redFlags: 'النهوض والركض فوراً والقول للمسعف "أنا بخير ما فيني شيء".'
     },
     {
-        id: 9,
+        id: 11,
         cat: 'scenarios',
         catLabel: 'سيناريوهات تفاعلية',
         question: 'سيناريو Fear RP: شخصان وجهها السلاح لنصف رأسك في مكان نائٍ وطلبا أموالك، ماذا تفعل؟',
@@ -91,7 +104,7 @@ const INITIAL_QUESTIONS = [
         redFlags: 'سحب السلاح ومحاولة القتال وأنت تحت التهديد المباشر بالسلاح.'
     },
     {
-        id: 10,
+        id: 12,
         cat: 'scenarios',
         catLabel: 'سيناريوهات تفاعلية',
         question: 'سيناريو الملاحقة الأمنية: الشرطة تلاحقك واستخدموا الـ Pit Maneuver وصدموك بالحيط، كيف تتصرف؟',
@@ -99,7 +112,17 @@ const INITIAL_QUESTIONS = [
         redFlags: 'الاستمرار بالهروب فوراً بعد حادث تصادم عنيف جداً.'
     },
     {
-        id: 11,
+        id: 13,
+        cat: 'scenarios',
+        catLabel: 'سيناريوهات تفاعلية',
+        question: 'سيناريو توقيف الشرطة المروري: استوقفك دورية شرطة لقطع الإشارة الحزام، كيف تتفاعل مع الضابط؟',
+        idealAnswer: 'أخفض نافذة السيارة، أضع يدي على المقود، أتحدث بلباقة واسلم رخصة القيادة عند الطلب وأتقبل التفتيش أو المخالفة بأسلوب واقعي.',
+        redFlags: 'الهروب فوراً وإطلاق النار لمجرد إعطائك مخالفة مرور.'
+    },
+
+    // 3. CRIMES
+    {
+        id: 14,
         cat: 'crimes',
         catLabel: 'الجرائم وقوانين المدينة',
         question: 'ما هو الحد الأقصى المسموح به لأفراد العصابة المشاركين في عملية سرقة كبرى؟',
@@ -107,7 +130,7 @@ const INITIAL_QUESTIONS = [
         redFlags: 'الاستعانة بـ 10 أفراد في سرقة متجر صغير أو بنك.'
     },
     {
-        id: 12,
+        id: 15,
         cat: 'crimes',
         catLabel: 'الجرائم وقوانين المدينة',
         question: 'ما هي قوانين المنطقة الآمنة Green Zone؟ واذكر 2 من الأماكن الآمنة بالمدينة.',
@@ -115,23 +138,17 @@ const INITIAL_QUESTIONS = [
         redFlags: 'خطف شخص من داخل المستشفى أو مركز الشرطة.'
     },
     {
-        id: 13,
+        id: 16,
         cat: 'crimes',
         catLabel: 'الجرائم وقوانين المدينة',
         question: 'متى يحق لك إطلاق النار على رجال الشرطة (LSPD)؟',
         idealAnswer: 'في حالة التهديد الصريح بالحياة، أو الدفاع عن النفس أثناء عملية إجرامية كبرى، بعد تقديم تحذير واضح ومهلة كافية لهم.',
         redFlags: 'إطلاق النار لمجرد أن الشرطة أعطتك مخالفة مرورية أو طلب رخصتك.'
     },
+
+    // 4. FAIL RP
     {
-        id: 14,
-        cat: 'crimes',
-        catLabel: 'الجرائم وقوانين المدينة',
-        question: 'ما هي ضوابط خطف المسعفين (EMS) أثناء تأدية واجبهم؟',
-        idealAnswer: 'يمنع منعاً باتاً خطف أو قتل رجال الإسعاف أثناء تأديتهم لواجبهم الإنساني وتدريبهم، إلا في سيناريو خاص جداً بإذن إدارة.',
-        redFlags: 'خطف مسعف لعلاجه بالقوة أو سرقة سيارة الإسعاف.'
-    },
-    {
-        id: 15,
+        id: 17,
         cat: 'failrp',
         catLabel: 'أسئلة كشف Fail RP',
         question: 'سؤال ذكاء: إذا صدمك لاعب بالسيارة وقال لك بالمايك الصوتي "معليش البينج عندي عالي والماوس علّق"، كيف ترد عليه بطريقة IC؟',
@@ -139,20 +156,12 @@ const INITIAL_QUESTIONS = [
         redFlags: 'إذا قال: "أقوله عادي رستر الراوتر أو طفي اللعبة" (عتبر Fail RP خلط بين OOC و IC).'
     },
     {
-        id: 16,
+        id: 18,
         cat: 'failrp',
         catLabel: 'أسئلة كشف Fail RP',
         question: 'سؤال كشف الميتا: إذا خطفك شخص وقالك "تعال روم الديسكورد نحل المشكلة"، ما تصرفك؟',
         idealAnswer: 'أرفض التحدث خارج اللعبة، وأكمل السيناريو كاملاً داخل اللعبة (IC)، وإذا كان هناك مخالفة أقدم بلاغاً للإدارة (Ticket) بعد انتهاء السيناريو.',
         redFlags: 'الذهاب للديسكورد والتوقف عن الرول بلاي في منتصف الموقف.'
-    },
-    {
-        id: 17,
-        cat: 'failrp',
-        catLabel: 'أسئلة كشف Fail RP',
-        question: 'سؤال الـ NLR: إذا قُتلت باللعبة وتم إنعاشك في المستشفى، وسألك صديقك "من قتلك؟"، ماذا تقول له؟',
-        idealAnswer: 'أقول له: "لا أتذكر شيئاً، استيقظت في المستشفى ولا أعلم ماذا حدث لي" طبقاً لقانون NLR.',
-        redFlags: 'ذكر اسم القاتل أو الموقع والإصرار على الذهاب للانتقام منه.'
     }
 ];
 
@@ -358,7 +367,6 @@ function registerUserSession(discordUser) {
     localStorage.setItem('aura_registered_users', JSON.stringify(users));
     localStorage.setItem('aura_current_user', JSON.stringify(updatedUser));
     
-    // INSTANT SERVER DB SYNC FOR ALL USERS AND COMPUTERS GLOBALLY
     syncUsersToCloud(users);
     updateUserSessionState();
 }
@@ -550,7 +558,6 @@ function changeUserRole(userId, newRole) {
         playTone(850, 'sine', 0.08);
         alert(`تم تغيير رتبة العضو (${targetUser.username}) إلى [ ${roleNameAr} ] في الوقت الحالي فوراً بدون ريفريش!`);
         
-        // SYNC ROLE CHANGE TO SERVER DB FOR ALL COMPUTERS
         syncUsersToCloud(users);
         updateUserSessionState();
     }
@@ -697,7 +704,7 @@ function postAcceptanceLog(e) {
     document.getElementById('accNotes').value = '';
     
     renderAcceptanceChatFeed();
-    syncLogsToCloud(logs); // SYNC ACCEPTANCE LOGS TO SERVER DB FOR ALL ADMINS
+    syncLogsToCloud(logs);
     playSuccessChime();
     alert(`تم رصد النتيجة بنجاح (${result}) وإضافتها لسجل الإدارة!`);
 }
@@ -943,7 +950,7 @@ function initTabNavigation() {
 }
 
 /* --------------------------------------------------------------------------
-   10. QUESTION BANK ENGINE
+   10. QUESTION BANK ENGINE (INLINE UNDER-QUESTION ANSWER TOGGLE)
    -------------------------------------------------------------------------- */
 let currentCategoryFilter = 'all';
 let areAnswersVisible = false;
@@ -1004,6 +1011,7 @@ function renderQuestionBank(filterCat = 'all', searchQuery = '') {
                 </div>
             </div>
 
+            <!-- INLINE MODEL ANSWER BOX DIRECTLY UNDERNEATH THIS QUESTION -->
             <div class="model-answer-box" id="ansBox-${q.id}" style="display: ${areAnswersVisible ? 'block' : 'none'};">
                 <h5><i class="fa-solid fa-circle-check"></i> الإجابة النموذجية المتوقعة من المتقدم:</h5>
                 <p>${escapeHtml(q.idealAnswer)}</p>
@@ -1076,39 +1084,86 @@ function copySingleQuestion(id) {
 }
 
 /* --------------------------------------------------------------------------
-   11. RANDOM GENERATOR FOR VOICE CALLS
+   11. SPECIALIZED RANDOM GENERATORS (5 TERMS / 3 SCENARIOS / FULL TEST)
    -------------------------------------------------------------------------- */
 let lastGeneratedRandomList = [];
 
-function generateRandomInterview() {
-    const randomBox = document.getElementById('randomInterviewBox');
-    const container = document.getElementById('randomQuestionsContainer');
-    if (!randomBox || !container) return;
+// 1. GENERATE 5 RANDOM TERMS QUESTIONS
+function generateTerms5() {
+    const termsQuestions = questionsData.filter(q => q.cat === 'terms');
+    const shuffled = [...termsQuestions].sort(() => 0.5 - Math.random());
+    const selected = shuffled.slice(0, 5);
+    
+    renderGeneratedBox("🎲 5 أسئلة مصطلحات رول بلاي عشوائية", selected);
+}
 
+// 2. GENERATE 3 RANDOM SCENARIOS QUESTIONS
+function generateScenarios3() {
+    const scenarioQuestions = questionsData.filter(q => q.cat === 'scenarios');
+    const shuffled = [...scenarioQuestions].sort(() => 0.5 - Math.random());
+    const selected = shuffled.slice(0, 3);
+    
+    renderGeneratedBox("🎭 3 أسئلة سيناريوهات تفاعلية عشوائية", selected);
+}
+
+// 3. GENERATE FULL COMPREHENSIVE TEST (5 QUESTIONS ACROSS ALL CATS)
+function generateRandomInterview() {
     const categories = ['terms', 'scenarios', 'crimes', 'failrp'];
     let selected = [];
 
     categories.forEach(cat => {
         const catQuestions = questionsData.filter(q => q.cat === cat);
-        const randomQ = catQuestions[Math.floor(Math.random() * catQuestions.length)];
-        if (randomQ) selected.push(randomQ);
+        if (catQuestions.length > 0) {
+            const randomQ = catQuestions[Math.floor(Math.random() * catQuestions.length)];
+            if (randomQ && !selected.includes(randomQ)) selected.push(randomQ);
+        }
     });
 
     const remaining = questionsData.filter(q => !selected.includes(q));
-    if (remaining.length > 0) {
-        selected.push(remaining[Math.floor(Math.random() * remaining.length)]);
+    if (remaining.length > 0 && selected.length < 5) {
+        const extra = remaining[Math.floor(Math.random() * remaining.length)];
+        if (extra) selected.push(extra);
     }
 
-    lastGeneratedRandomList = selected;
+    renderGeneratedBox("🎲 مقابلة شاملة عشوائية (5 أسئلة منوعة)", selected);
+}
 
-    container.innerHTML = selected.map((q, idx) => `
-        <div class="random-q-item">
-            <div>
-                <strong>[سـ ${idx + 1}] (${q.catLabel}):</strong> ${escapeHtml(q.question)}
+function renderGeneratedBox(titleText, selectedList) {
+    const randomBox = document.getElementById('randomInterviewBox');
+    const container = document.getElementById('randomQuestionsContainer');
+    const titleHeader = document.getElementById('randomBoxHeaderTitle');
+
+    if (!randomBox || !container) return;
+
+    if (titleHeader) {
+        titleHeader.innerHTML = `<i class="fa-solid fa-dice text-red"></i> ${titleText}`;
+    }
+
+    lastGeneratedRandomList = selectedList;
+
+    container.innerHTML = selectedList.map((q, idx) => `
+        <div class="random-q-item-card" style="background: rgba(20, 20, 30, 0.85); border-radius: 12px; padding: 16px; border: 1px solid rgba(255, 30, 56, 0.2); margin-bottom: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px;">
+                <div>
+                    <strong class="text-red">[سـ ${idx + 1}] (${q.catLabel}):</strong> 
+                    <span style="font-size: 1.05rem; font-weight: bold; color: #fff;">${escapeHtml(q.question)}</span>
+                </div>
+                <button class="btn btn-sm btn-outline" onclick="toggleSingleAnswer(${q.id})" id="ansBtn-${q.id}">
+                    <i class="fa-solid fa-eye"></i> الإجابة النموذجية
+                </button>
             </div>
-            <button class="btn btn-sm btn-secondary" onclick="toggleSingleAnswer(${q.id})">
-                <i class="fa-solid fa-lightbulb"></i> الإجابة
-            </button>
+            
+            <!-- INLINE ANSWER BOX RIGHT UNDER THE QUESTION -->
+            <div class="model-answer-box" id="ansBox-${q.id}" style="display: none; margin-top: 10px;">
+                <h5><i class="fa-solid fa-circle-check"></i> الإجابة النموذجية المتوقعة من المتقدم:</h5>
+                <p>${escapeHtml(q.idealAnswer)}</p>
+                ${q.redFlags ? `
+                    <div class="red-flags-box">
+                        <h6><i class="fa-solid fa-triangle-exclamation"></i> علامات الرفض (Red Flags):</h6>
+                        <p>${escapeHtml(q.redFlags)}</p>
+                    </div>
+                ` : ''}
+            </div>
         </div>
     `).join('');
 

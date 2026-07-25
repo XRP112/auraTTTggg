@@ -115,7 +115,7 @@
         <div class="tab-content active" id="questions-bank-tab">
             <div class="app-card glass-panel">
 
-                <!-- Control Bar: Categories & Quick Random Generator -->
+                <!-- Control Bar: Categories & Quick Random Generators -->
                 <div class="bank-controls-card glass-card margin-bottom">
                     <div class="controls-top-row">
                         <div class="search-box-sm">
@@ -124,8 +124,14 @@
                         </div>
 
                         <div class="controls-buttons">
-                            <button class="btn btn-primary btn-glow" onclick="generateRandomInterview()">
-                                <i class="fa-solid fa-dice"></i> توليد مقابلة عشوائية (5 أسئلة)
+                            <button class="btn btn-primary btn-glow" onclick="generateTerms5()">
+                                <i class="fa-solid fa-graduation-cap"></i> 🎲 5 أسئلة مصطلحات
+                            </button>
+                            <button class="btn btn-primary btn-glow" onclick="generateScenarios3()">
+                                <i class="fa-solid fa-masks-theater"></i> 🎭 3 أسئلة سيناريوهات
+                            </button>
+                            <button class="btn btn-secondary" onclick="generateRandomInterview()">
+                                <i class="fa-solid fa-dice"></i> مقابلة شاملة (5 أسئلة)
                             </button>
                             <button class="btn btn-secondary" onclick="toggleAllAnswers()">
                                 <i class="fa-solid fa-eye"></i> <span id="toggleAnswersText">إظهار كافة الإجابات</span>
@@ -159,7 +165,7 @@
                 <!-- Voice Test Generator Box -->
                 <div id="randomInterviewBox" class="random-interview-card glass-card margin-bottom" style="display: none;">
                     <div class="random-header">
-                        <h3><i class="fa-solid fa-dice text-red"></i> نموذج المقابلة الصوتية العشوائية المولد حالياً</h3>
+                        <h3 id="randomBoxHeaderTitle"><i class="fa-solid fa-dice text-red"></i> نموذج الأسئلة المولد حالياً</h3>
                         <div class="random-actions">
                             <button class="btn btn-sm btn-primary" onclick="copyRandomInterviewToClipboard()">
                                 <i class="fa-solid fa-copy"></i> نسخ الأسئلة للديسكورد
